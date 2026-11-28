@@ -143,6 +143,7 @@
             body.print-code #teacherView > *:not(#codeCard) { display: none !important; }
             #codeCard { box-shadow: none !important; background: #fff !important; }
             #rosterCard { box-shadow: none !important; background: #fff !important; }
+            #printTitle { display: block !important; font-weight: 900; font-size: 18px; margin-bottom: 8px; }
             #rosterCard .max-h-60 { max-height: none !important; overflow: visible !important; }
         }
     </style>
@@ -201,6 +202,8 @@
 
         <!-- STUDENT VIEW -->
         <div id="studentView" class="space-y-5">
+            <div id="announceBanner" role="status" class="hidden glass-custom p-4 rounded-3xl shadow-2xl text-sm font-bold text-center text-purple-800 dark:text-indigo-200"></div>
+            <p id="offlineNotice" role="status" class="hidden text-center text-xs font-extrabold text-white bg-rose-600/90 rounded-2xl px-3 py-2">You are offline. Reconnect to check in.</p>
             <!-- Welcome Card -->
             <div class="glass-custom p-6 rounded-3xl shadow-2xl text-center relative overflow-hidden transition-all duration-300">
                 <div class="w-16 h-16 bg-gradient-to-tr from-amber-400 via-pink-500 to-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-lg shadow-pink-500/30 animate-float">
@@ -221,10 +224,10 @@
                         <input type="text" id="studentName" required maxlength="80" autocomplete="name" placeholder="e.g. John Doe" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm font-semibold transition shadow-inner">
                     </div>
                     <div>
-                        <span class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">I am a</span>
+                        <span data-i18n="iAmA" class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">I am a</span>
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Member" checked class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Member</span></label>
-                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Visitor" class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Visitor</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Member" checked class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition" data-i18n="member">Member</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Visitor" class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition" data-i18n="visitor">Visitor</span></label>
                         </div>
                     </div>
                     <div>
@@ -234,7 +237,7 @@
                         <input type="text" id="lessonTopic" required maxlength="120" placeholder="e.g. The Armor of God" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold transition shadow-inner">
                     </div>
                     <div>
-                        <span class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">Children with you</span>
+                        <span data-i18n="childrenWith" class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">Children with you</span>
                         <div class="flex items-center justify-center gap-4">
                             <button type="button" onclick="changeChildren(-1)" aria-label="Fewer children" class="w-14 h-14 rounded-2xl bg-white/95 dark:bg-slate-800/90 border-2 border-indigo-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-2xl font-black hover:bg-purple-100 dark:hover:bg-slate-700 active:scale-95 transition">−</button>
                             <input type="number" id="childrenCount" name="childrenCount" value="0" min="0" max="20" readonly aria-live="polite" aria-label="Number of children" class="w-20 text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white text-xl font-black">
@@ -260,6 +263,7 @@
                     <div class="bg-gradient-to-r from-indigo-50/80 via-purple-50/80 to-pink-50/80 dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-indigo-200/70 dark:border-slate-800 p-3.5 rounded-2xl shadow-inner relative overflow-hidden">
                         <p id="verseText" class="text-xs italic font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-2">"Loading verse..."</p>
                         <p id="verseRef" class="text-[11px] font-black text-right text-purple-700 dark:text-indigo-400">— Loading...</p>
+                        <button type="button" onclick="shareScripture()" class="text-[10px] font-extrabold underline text-slate-500 dark:text-slate-400">Copy verse</button>
                     </div>
                 </div>
             </div>
@@ -278,6 +282,7 @@
                     <span data-i18n="badgeLabel">Verification Badge</span>: <span id="verificationCode" class="text-emerald-700 dark:text-emerald-400 font-black"></span>
                 </div>
                 <div>
+                    <button type="button" onclick="copyPasscode()" class="text-xs text-purple-700 dark:text-indigo-400 font-extrabold underline mt-2 mr-4">Copy code</button>
                     <button type="button" onclick="resetForm()" data-i18n="btnCheckAnother" class="text-xs text-purple-700 dark:text-indigo-400 hover:text-pink-600 dark:hover:text-indigo-300 font-extrabold underline mt-2 transition">
                         Check in another person
                     </button>
@@ -302,6 +307,14 @@
                 </button>
             </div>
 
+            <div class="glass-custom p-5 rounded-3xl shadow-2xl space-y-3">
+                <h3 class="font-black text-slate-900 dark:text-white text-sm">Today's lesson and announcement</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400">The lesson topic fills in for students automatically. The announcement shows at the top of the check-in page.</p>
+                <input id="sessionTopic" maxlength="120" placeholder="Lesson topic" aria-label="Lesson topic for today" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold">
+                <input id="sessionAnnouncement" maxlength="160" placeholder="Announcement (optional)" aria-label="Announcement for students" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold">
+                <button type="button" onclick="saveSession()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black py-3 rounded-xl text-xs">Save for students</button>
+            </div>
+
             <!-- Attendance Check-in Validation Window (UK time) -->
             <div class="glass-custom p-5 rounded-3xl shadow-2xl space-y-4">
                 <div>
@@ -317,6 +330,10 @@
                     <input id="validationEnabled" type="checkbox" class="w-4 h-4 accent-purple-600">
                     Enable check-in time validation
                 </label>
+                <label class="flex items-center gap-3 text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <input id="validationSundays" type="checkbox" class="w-4 h-4 accent-purple-600">
+                    Sundays only
+                </label>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="validationStart" class="block text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Start time (UK)</label>
@@ -330,6 +347,7 @@
                 <button type="button" onclick="saveValidationWindow()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-black py-3 rounded-xl shadow-md text-xs">
                     <i class="fa-solid fa-floppy-disk mr-1"></i> Save Validation Time
                 </button>
+                <button type="button" onclick="openCheckInNow()" class="w-full bg-emerald-100 dark:bg-emerald-950/60 hover:bg-emerald-200 text-emerald-800 dark:text-emerald-300 font-black py-3 rounded-xl text-xs">Open check-in now for 3 hours</button>
                 <p id="validationStatus" class="text-xs font-semibold text-slate-600 dark:text-slate-400" aria-live="polite">
                     Check-in time validation is currently off.
                 </p>
@@ -349,6 +367,24 @@
                     <p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Visitors</p>
                     <p id="statVisitors" class="text-xl font-black text-pink-600 dark:text-pink-400">0</p>
                 </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div class="glass-custom p-3 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Today</p><p id="statToday" class="text-xl font-black text-purple-600 dark:text-indigo-400">0</p></div>
+                <div class="glass-custom p-3 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Children today</p><p id="statKids" class="text-xl font-black text-amber-600 dark:text-amber-400">0</p></div>
+                <div class="glass-custom p-3 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Visitors today</p><p id="statVisitorsToday" class="text-xl font-black text-pink-600 dark:text-pink-400">0</p></div>
+            </div>
+
+            <div class="glass-custom p-5 rounded-3xl shadow-2xl">
+                <h3 class="font-black text-slate-900 dark:text-white text-sm">Last 7 days</h3>
+                <div id="weekChart" class="flex items-end gap-2 h-32 mt-3" role="img" aria-label="Check-ins over the last 7 days"></div>
+            </div>
+
+            <div class="glass-custom p-5 rounded-3xl shadow-2xl">
+                <h3 class="font-black text-slate-900 dark:text-white text-sm">Insights</h3>
+                <dl id="insightList" class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-xs"></dl>
+                <h3 class="font-black text-slate-900 dark:text-white text-sm mt-5">Most faithful</h3>
+                <ol id="topRegulars" class="mt-2 text-xs space-y-1 font-semibold text-slate-700 dark:text-slate-300"></ol>
             </div>
 
             <!-- Code Card (barcode / QR) -->
@@ -380,6 +416,7 @@
 
             <!-- Attendance Roster -->
             <div id="rosterCard" class="glass-custom p-6 rounded-3xl shadow-2xl space-y-4 transition-all duration-300">
+                <h2 id="printTitle" style="display:none"></h2>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-black text-slate-900 dark:text-white text-sm">Live Attendance Roster</h3>
@@ -393,6 +430,13 @@
                         <button onclick="exportCSV()" class="text-xs bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 text-white font-extrabold px-3 py-2 rounded-xl transition shadow-md flex items-center gap-1">
                             <i class="fa-solid fa-download"></i> CSV
                         </button>
+                        <button onclick="copyList()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Copy list</button>
+                        <button onclick="exportJSON()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">JSON</button>
+                        <button id="muteBtn" onclick="toggleMute()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Sound on</button>
+                        <button onclick="exportCSVToday()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">CSV today</button>
+                        <button onclick="copyVisitors()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Copy visitors</button>
+                        <button id="undoBtn" onclick="undoDelete()" class="hidden text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Undo delete</button>
+                        <button onclick="clearToday()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Clear today</button>
                         <button onclick="clearData()" class="text-xs bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 font-extrabold px-3 py-2 rounded-xl transition">
                             Clear
                         </button>
@@ -401,9 +445,14 @@
 
                 <!-- NEW 10: Roster Search & Filter Bar -->
                 <div>
-                    <input type="text" id="rosterSearch" oninput="filterRoster()" placeholder="Search names or topics..." class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold">
+                    <input type="search" id="rosterSearch" oninput="filterRoster()" placeholder="Search names or topics..." class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold">
                 </div>
 
+                <div class="flex gap-2 no-print">
+                    <select id="rosterView" onchange="filterRoster()" aria-label="Filter roster" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"><option value="all">All</option><option value="today">Today</option><option value="Member">Members</option><option value="Visitor">Visitors</option></select>
+                    <select id="rosterSort" onchange="filterRoster()" aria-label="Sort roster" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Name A to Z</option></select>
+                </div>
+                <p id="rosterShowing" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 no-print"></p>
                 <div class="overflow-x-auto max-h-60 overflow-y-auto border-2 border-indigo-100 dark:border-slate-800 rounded-2xl bg-white/70 dark:bg-slate-900/60 shadow-inner">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-slate-800 dark:to-slate-800 text-slate-800 dark:text-slate-200 font-black uppercase sticky top-0 backdrop-blur-sm border-b border-indigo-200 dark:border-slate-700">
@@ -491,7 +540,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div id="toastInner" class="bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-white/20">
             <i id="toastIcon" class="fa-solid fa-circle-info"></i>
             <span id="toastText">Notification message</span>
@@ -556,6 +605,12 @@
         }
 
         applyInitialTheme();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (!localStorage.getItem('sh_church_theme')) {
+                applyInitialTheme();
+                if (typeof window.generateBarcode === 'function' && window.barcodeGenerated) window.generateBarcode();
+            }
+        });
     </script>
 
     <!-- Firebase Modular SDK v10.8.0 & Application Core -->
@@ -581,6 +636,7 @@
         const attendanceRef = ref(db, 'attendance');
         // Firebase location used to store the teacher's check-in validation window.
         const validationWindowRef = ref(db, 'settings/attendanceWindow');
+        const sessionRef = ref(db, 'settings/session');
 
         let globalRecords = [];
         let validationWindow = { enabled: false, start: '09:00', end: '12:00' };
@@ -683,6 +739,8 @@
             if (!el) return;
             const on = snap.val() === true;
             el.textContent = on ? '● Online' : '● Offline';
+            const offline = document.getElementById('offlineNotice');
+            if (offline) offline.classList.toggle('hidden', on);
             el.className = 'ml-2 ' + (on ? 'text-emerald-300' : 'text-rose-300');
         });
 
@@ -695,6 +753,10 @@
                     globalRecords.unshift({ ...data[key], _key: key });
                 });
             }
+const prevCount = window._prevCount;
+            window._prevCount = globalRecords.length;
+            const tvEl = document.getElementById('teacherView');
+            if (prevCount !== undefined && globalRecords.length > prevCount && tvEl && !tvEl.classList.contains('hidden') && !isMuted()) playChime();
             if (typeof window.loadRoster === 'function') {
                 window.loadRoster();
             }
@@ -706,6 +768,7 @@
             if (saved && typeof saved === 'object') {
                 validationWindow = {
                     enabled: saved.enabled === true,
+                    sundaysOnly: saved.sundaysOnly === true,
                     start: typeof saved.start === 'string' ? saved.start : '09:00',
                     end: typeof saved.end === 'string' ? saved.end : '12:00'
                 };
@@ -731,6 +794,7 @@
 
         function isWithinValidationWindow(now = new Date()) {
             if (!validationWindow.enabled) return true;
+            if (validationWindow.sundaysOnly && ukWeekday(now) !== 'Sun') return false;
             if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(validationWindow.start) ||
                 !/^([01]\d|2[0-3]):[0-5]\d$/.test(validationWindow.end)) return false;
 
@@ -761,7 +825,11 @@
             message.classList.toggle('hidden', allowed);
 
             if (!allowed) {
-                message.textContent = `Attendance check-in is closed. The allowed time is ${validationWindow.start} until ${validationWindow.end} (UK time). Please try again during that period.`;
+                const [sh, sm] = (validationWindow.start || '09:00').split(':').map(Number);
+                const mins = (sh * 60 + sm - getUKMinutes() + 1440) % 1440;
+                message.textContent = (validationWindow.sundaysOnly && ukWeekday() !== 'Sun')
+                    ? 'Attendance check-in is only open on Sundays (UK time).'
+                    : `Attendance check-in is closed. It opens in ${Math.floor(mins / 60)}h ${mins % 60}m (${validationWindow.start} to ${validationWindow.end} UK time).`;
             } else if (validationWindow.enabled) {
                 message.textContent = `Check-in is open from ${validationWindow.start} until ${validationWindow.end} (UK time).`;
             }
@@ -773,6 +841,8 @@
             const end = document.getElementById('validationEnd');
             const status = document.getElementById('validationStatus');
             if (enabled) enabled.checked = validationWindow.enabled;
+            const sun = document.getElementById('validationSundays');
+            if (sun) sun.checked = validationWindow.sundaysOnly === true;
             if (start) start.value = validationWindow.start;
             if (end) end.value = validationWindow.end;
             if (status) {
@@ -793,7 +863,8 @@
             }
 
             try {
-                await set(validationWindowRef, { enabled, start: start || '09:00', end: end || '12:00' });
+                const sundaysOnly = document.getElementById('validationSundays')?.checked === true;
+                await set(validationWindowRef, { enabled, sundaysOnly, start: start || '09:00', end: end || '12:00' });
                 showToast('Attendance validation time saved.', 'success');
             } catch (error) {
                 showToast('Could not save validation time: ' + error.message, 'error');
@@ -804,6 +875,10 @@
         setInterval(() => window.updateStudentCheckInState(), 30000);
 
         // Global Check-In Handler
+        function ukWeekday(d = new Date()) {
+            return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' }).format(d);
+        }
+
         function ukParts(d = new Date()) {
             const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
             const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
@@ -817,8 +892,8 @@
                 showToast('Check-in is currently closed. Please try again during the allowed time.', 'warning');
                 return;
             }
-            const name = document.getElementById('studentName').value.trim().replace(/\s+/g, ' ');
-            if (!name) return;
+            const name = document.getElementById('studentName').value.trim().replace(/\s+/g, ' ').split(' ').map(w => w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+            if (name.replace(/[^\p{L}]/gu, '').length < 2) { showToast('Please enter your full name.', 'warning'); return; }
             const lessonTopic = document.getElementById('lessonTopic').value.trim() || 'N/A';
             const type = document.querySelector('input[name="attendeeType"]:checked')?.value || 'Member';
             const children = Math.min(20, Math.max(0, parseInt(document.getElementById('childrenCount')?.value, 10) || 0));
@@ -829,6 +904,10 @@
                 showToast(`${name} has already checked in today.`, 'warning');
                 return;
             }
+
+let lastCheckIn = 0;
+            try { lastCheckIn = Number(localStorage.getItem('sh_last_checkin')) || 0; } catch (e) {}
+            if (Date.now() - lastCheckIn < 10000) { showToast('Please wait a few seconds before checking in again.', 'warning'); return; }
 
             const submit = document.getElementById('submitBtn');
             submit.disabled = true;
@@ -845,12 +924,16 @@
 
             push(attendanceRef, record).then(() => {
                 playChime();
+                try { localStorage.setItem('sh_last_checkin', String(Date.now())); localStorage.setItem('sh_last_type', type); } catch (e) {}
+                if (navigator.vibrate) navigator.vibrate(120);
+                const hr = parseInt(uk.time, 10);
+                const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
                 if (typeof confetti === 'function') {
-                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'] });
+                    confetti({ particleCount: 120, disableForReducedMotion: true, spread: 80, origin: { y: 0.6 }, colors: ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'] });
                 }
                 document.getElementById('formCard').classList.add('hidden');
                 document.getElementById('successCard').classList.remove('hidden');
-                document.getElementById('successMessage').innerText = `Thank you for checking in, ${name}! Have a blessed session.`;
+                document.getElementById('successMessage').innerText = `${greeting}, ${name}! ${type === 'Visitor' ? 'We are so glad you visited us today.' : 'Thank you for checking in.'} Checked in at ${uk.time} (UK time).`;
                 document.getElementById('verificationCode').innerText = record.code;
                 window.startAutoReset();
             }).catch(error => {
@@ -878,19 +961,53 @@
                 totalCountEl.innerText = `${globalRecords.length} checked in` + (kids ? ` · ${kids} children` : '');
             }
             
+const todayStr = ukParts().date;
+            const todayRecs = globalRecords.filter(r => (r.timestamp || '').startsWith(todayStr));
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setText('statToday', todayRecs.length);
+            setText('statKids', todayRecs.reduce((n, r) => n + (Number(r.children) || 0), 0));
+            setText('statVisitorsToday', todayRecs.filter(r => r.type === 'Visitor').length);
+
+            const chart = document.getElementById('weekChart');
+            if (chart) {
+                const days = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = ukParts(new Date(Date.now() - i * 864e5)).date;
+                    days.push({ label: d.slice(0, 5), n: globalRecords.filter(r => (r.timestamp || '').startsWith(d)).length });
+                }
+                const max = Math.max(1, ...days.map(d => d.n));
+                chart.innerHTML = days.map(d => `<div class="flex-1 flex flex-col items-center justify-end gap-1"><span class="text-[10px] font-black text-slate-700 dark:text-slate-200">${d.n}</span><div class="w-full rounded-t-lg bg-gradient-to-t from-purple-600 to-pink-500" style="height:${Math.max(4, Math.round(d.n / max * 80))}px"></div><span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">${d.label}</span></div>`).join('');
+            }
+
+            const tv = document.getElementById('teacherView');
+            document.title = (tv && !tv.classList.contains('hidden') ? `(${globalRecords.length}) ` : '') + 'SH - Church Attendance Check-In';
+
+            renderInsights();
             filterRoster();
         };
 
         window.filterRoster = function() {
             const tbody = document.getElementById('rosterTableBody');
-            const searchVal = (document.getElementById('rosterSearch')?.value || '').toLowerCase();
+            const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            const searchVal = norm(document.getElementById('rosterSearch')?.value);
             if (!tbody) return;
 
             tbody.innerHTML = '';
-            const filtered = globalRecords.filter(r => 
-                (r.name || '').toLowerCase().includes(searchVal) ||
-                (r.lessonTopic || '').toLowerCase().includes(searchVal)
-            );
+            const view = document.getElementById('rosterView')?.value || 'all';
+            const sort = document.getElementById('rosterSort')?.value || 'new';
+            const todayStr = ukParts().date;
+            let filtered = globalRecords.filter(r => {
+                const hit = norm(r.name).includes(searchVal) || norm(r.lessonTopic).includes(searchVal);
+                if (!hit) return false;
+                if (view === 'today') return (r.timestamp || '').startsWith(todayStr);
+                if (view === 'Member') return r.type !== 'Visitor';
+                if (view === 'Visitor') return r.type === 'Visitor';
+                return true;
+            });
+            if (sort === 'old') filtered = filtered.slice().reverse();
+            if (sort === 'az') filtered = filtered.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            const showing = document.getElementById('rosterShowing');
+            if (showing) showing.textContent = `Showing ${filtered.length} of ${globalRecords.length}`;
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500 dark:text-slate-400 font-semibold">No records found.</td></tr>`;
@@ -911,7 +1028,7 @@
                     <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${escapeHtml(r.lessonTopic || 'N/A')}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${Number(r.children) || 0}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${escapeHtml(r.timestamp)}</td>
-                    <td class="p-3 no-print">${r._key ? `<button onclick="deleteRecord('${r._key}')" aria-label="Delete check-in for ${escapeHtml(r.name).replace(/"/g, '&quot;')}" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>` : ''}</td>
+                    <td class="p-3 no-print whitespace-nowrap">${r._key ? `<button onclick="editRecord('${r._key}')" aria-label="Edit name" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mr-2">Edit</button>` : ''}${r._key ? `<button onclick="deleteRecord('${r._key}')" aria-label="Delete check-in for ${escapeHtml(r.name).replace(/"/g, '&quot;')}" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>` : ''}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -943,6 +1060,8 @@
         };
 
         window.printRoster = function() {
+            const t = document.getElementById('printTitle');
+            if (t) t.textContent = 'SH Church attendance · ' + ukParts().date;
             window.print();
         };
 
@@ -954,10 +1073,173 @@
             document.getElementById('studyGuideModal').classList.add('hidden');
         };
 
+        const isMuted = () => { try { return localStorage.getItem('sh_muted') === '1'; } catch (e) { return false; } };
+        const syncMute = () => { const b = document.getElementById('muteBtn'); if (b) b.textContent = isMuted() ? 'Sound off' : 'Sound on'; };
+        window.toggleMute = function() {
+            try { localStorage.setItem('sh_muted', isMuted() ? '0' : '1'); } catch (e) {}
+            syncMute();
+        };
+        syncMute();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+            const tv = document.getElementById('teacherView');
+            const si = document.getElementById('rosterSearch');
+            if (tv && !tv.classList.contains('hidden') && si) { e.preventDefault(); si.focus(); }
+        });
+
+        window.openCheckInNow = async function() {
+            const now = getUKMinutes();
+            const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+            const start = hhmm(now), end = hhmm((now + 180) % 1440);
+            try {
+                await set(validationWindowRef, { enabled: true, start, end });
+                showToast(`Check-in is open until ${end} (UK time).`, 'success');
+            } catch (error) {
+                showToast('Could not update: ' + error.message, 'error');
+            }
+        };
+
+        window.editRecord = function(key) {
+            const rec = globalRecords.find(r => r._key === key);
+            if (!rec) return;
+            const next = prompt('Correct the name:', rec.name || '');
+            if (next === null) return;
+            const clean = next.trim().replace(/\s+/g, ' ').slice(0, 80);
+            if (clean.replace(/[^\p{L}]/gu, '').length < 2) { showToast('Please enter a valid name.', 'warning'); return; }
+            set(ref(db, 'attendance/' + key + '/name'), clean)
+                .then(() => showToast('Name updated', 'success'))
+                .catch(e => showToast('Could not update: ' + e.message, 'error'));
+        };
+
+        window.copyList = function() {
+            const today = globalRecords.filter(r => (r.timestamp || '').startsWith(ukParts().date));
+            const src = today.length ? today : globalRecords;
+            if (!src.length) { showToast('No attendance to copy yet.', 'warning'); return; }
+            const lines = src.slice().reverse().map((r, i) => `${i + 1}. ${r.name}${r.type === 'Visitor' ? ' (visitor)' : ''}${Number(r.children) ? ` +${r.children} children` : ''}`);
+            const text = `SH Church attendance ${ukParts().date}\n` + lines.join('\n');
+            if (!navigator.clipboard) { showToast('Copy is not supported on this browser.', 'warning'); return; }
+            navigator.clipboard.writeText(text).then(() => showToast('Attendance list copied!', 'success')).catch(() => showToast('Could not copy the list.', 'error'));
+        };
+
+        window.exportJSON = function() {
+            if (!globalRecords.length) { showToast('No attendance records to back up!', 'warning'); return; }
+            const data = globalRecords.map(({ _key, ...r }) => r);
+            const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sh_church_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded!', 'success');
+        };
+
+        // ----- Session settings (lesson topic + announcement) -----
+        let session = {};
+        document.addEventListener('input', (e) => { if (e.target && e.target.id === 'lessonTopic') e.target.dataset.touched = '1'; });
+        window.applySession = function() {
+            const b = document.getElementById('announceBanner');
+            if (b) { b.textContent = session.announcement || ''; b.classList.toggle('hidden', !session.announcement); }
+            const t = document.getElementById('lessonTopic');
+            if (t && !t.dataset.touched && session.topic) t.value = session.topic;
+            const st = document.getElementById('sessionTopic'), sa = document.getElementById('sessionAnnouncement');
+            if (st && document.activeElement !== st) st.value = session.topic || '';
+            if (sa && document.activeElement !== sa) sa.value = session.announcement || '';
+        };
+        onValue(sessionRef, (snap) => { session = snap.val() || {}; window.applySession(); });
+        window.saveSession = function() {
+            const topic = document.getElementById('sessionTopic').value.trim();
+            const announcement = document.getElementById('sessionAnnouncement').value.trim();
+            set(sessionRef, { topic, announcement })
+                .then(() => showToast('Saved for students.', 'success'))
+                .catch(e => showToast('Could not save: ' + e.message, 'error'));
+        };
+
+        // ----- Insights -----
+        function renderInsights() {
+            const dl = document.getElementById('insightList');
+            const ol = document.getElementById('topRegulars');
+            if (!dl || !ol) return;
+            const uk = ukParts();
+            const monthKey = uk.date.slice(3);
+            const month = globalRecords.filter(r => (r.timestamp || '').slice(3, 10) === monthKey);
+            const days = new Set(month.map(r => r.timestamp.slice(0, 10))).size;
+            const top = (arr) => { const c = {}; arr.forEach(k => { if (k) c[k] = (c[k] || 0) + 1; }); const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return e ? { key: e[0], n: e[1] } : null; };
+            const peak = top(globalRecords.map(r => (r.timestamp || '').slice(11, 13)));
+            const busiest = top(globalRecords.map(r => (r.timestamp || '').slice(0, 10)));
+            const lesson = top(globalRecords.filter(r => (r.timestamp || '').startsWith(uk.date) && r.lessonTopic && r.lessonTopic !== 'N/A').map(r => r.lessonTopic));
+            const people = new Set(globalRecords.map(r => (r.name || '').toLowerCase())).size;
+            const mins = globalRecords[0] && globalRecords[0].createdAt ? Math.round((Date.now() - Date.parse(globalRecords[0].createdAt)) / 60000) : null;
+            const ago = mins === null ? '—' : mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)}h ago`;
+            const items = [
+                ['This month', month.length],
+                ['Average per session day', days ? (month.length / days).toFixed(1) : '0'],
+                ['Children this month', month.reduce((n, r) => n + (Number(r.children) || 0), 0)],
+                ['Visitors this month', month.filter(r => r.type === 'Visitor').length],
+                ['Peak check-in hour', peak ? `${peak.key}:00` : '—'],
+                ['Busiest day', busiest ? `${busiest.key.slice(0, 5)} (${busiest.n})` : '—'],
+                ['Different people', people],
+                ['Last check-in', ago],
+                ['Top lesson today', lesson ? lesson.key : '—']
+            ];
+            dl.innerHTML = items.map(([k, v]) => `<div><dt class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">${k}</dt><dd class="font-black text-slate-900 dark:text-white break-words">${escapeHtml(String(v))}</dd></div>`).join('');
+            const counts = {};
+            globalRecords.forEach(r => { const k = (r.name || '').toLowerCase(); if (!k) return; counts[k] = counts[k] || { name: r.name, n: 0 }; counts[k].n++; });
+            const best = Object.values(counts).sort((a, b) => b.n - a.n).slice(0, 5);
+            ol.innerHTML = best.length ? best.map((b, i) => `<li>${i + 1}. ${escapeHtml(b.name)} · ${b.n} visit${b.n === 1 ? '' : 's'}</li>`).join('') : '<li>No check-ins yet.</li>';
+        }
+
+        // ----- Undo delete -----
+        let undoRec = null, undoTimer = null;
+        function armUndo(rec) {
+            if (!rec) return;
+            const { _key, ...data } = rec;
+            undoRec = data;
+            const b = document.getElementById('undoBtn');
+            if (b) b.classList.remove('hidden');
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(() => { undoRec = null; if (b) b.classList.add('hidden'); }, 15000);
+        }
+        window.undoDelete = function() {
+            if (!undoRec) return;
+            const rec = undoRec;
+            undoRec = null;
+            document.getElementById('undoBtn').classList.add('hidden');
+            push(attendanceRef, rec).then(() => showToast('Check-in restored.', 'success')).catch(e => showToast('Could not restore: ' + e.message, 'error'));
+        };
+
+        window.clearToday = function() {
+            const today = globalRecords.filter(r => (r.timestamp || '').startsWith(ukParts().date) && r._key);
+            if (!today.length) { showToast('No check-ins today.', 'warning'); return; }
+            if (prompt(`Delete today's ${today.length} check-ins? Type TODAY to confirm.`) !== 'TODAY') return;
+            Promise.all(today.map(r => remove(ref(db, 'attendance/' + r._key))))
+                .then(() => showToast("Today's check-ins cleared.", 'info'))
+                .catch(e => showToast('Could not clear: ' + e.message, 'error'));
+        };
+
+        window.exportCSVToday = function() {
+            const all = globalRecords;
+            globalRecords = all.filter(r => (r.timestamp || '').startsWith(ukParts().date));
+            try { window.exportCSV(); } finally { globalRecords = all; }
+        };
+
+        window.copyVisitors = function() {
+            const today = globalRecords.filter(r => r.type === 'Visitor' && (r.timestamp || '').startsWith(ukParts().date));
+            const src = today.length ? today : globalRecords.filter(r => r.type === 'Visitor');
+            if (!src.length) { showToast('No visitors to copy yet.', 'warning'); return; }
+            if (!navigator.clipboard) { showToast('Copy is not supported on this browser.', 'warning'); return; }
+            navigator.clipboard.writeText('Visitors to follow up:\n' + src.slice().reverse().map((r, i) => `${i + 1}. ${r.name}`).join('\n'))
+                .then(() => showToast('Visitor list copied!', 'success'))
+                .catch(() => showToast('Could not copy the list.', 'error'));
+        };
+
         window.deleteRecord = function(key) {
             if (!key || !confirm('Delete this check-in?')) return;
+            const rec = globalRecords.find(r => r._key === key);
             remove(ref(db, 'attendance/' + key))
-                .then(() => showToast('Check-in deleted', 'info'))
+                .then(() => { showToast('Check-in deleted', 'info'); armUndo(rec); })
                 .catch(e => showToast('Could not delete: ' + e.message, 'error'));
         };
 
@@ -998,6 +1280,12 @@
         };
 
         window.fullscreenCode = function() {
+            if (navigator.wakeLock) {
+                navigator.wakeLock.request('screen').then(lock => {
+                    const done = () => { if (!document.fullscreenElement) { lock.release(); document.removeEventListener('fullscreenchange', done); } };
+                    document.addEventListener('fullscreenchange', done);
+                }).catch(() => {});
+            }
             const box = document.getElementById('barcodeBox');
             if (box && box.requestFullscreen) box.requestFullscreen().catch(() => showToast('Fullscreen is not available here.', 'warning'));
             else showToast('Fullscreen is not supported on this browser.', 'warning');
@@ -1129,6 +1417,15 @@
             }
         };
 
+        const extraT = {
+            en: { iAmA: "I am a", member: "Member", visitor: "Visitor", childrenWith: "Children with you" },
+            fr: { iAmA: "Je suis", member: "Membre", visitor: "Visiteur", childrenWith: "Enfants avec vous" },
+            es: { iAmA: "Soy", member: "Miembro", visitor: "Visitante", childrenWith: "Niños con usted" },
+            yo: { iAmA: "Èmi jẹ́", member: "Ọmọ ẹgbẹ́", visitor: "Àlejò", childrenWith: "Àwọn ọmọdé tí ó wà pẹ̀lú rẹ" },
+            ig: { iAmA: "Abụ m", member: "Onye otu", visitor: "Onye ọbịa", childrenWith: "Ụmụaka so gị" }
+        };
+        Object.keys(extraT).forEach(k => Object.assign(translations[k], extraT[k]));
+
         let currentLang = 'en';
 
         function changeLanguage(lang) {
@@ -1216,7 +1513,11 @@
         };
 
         // Initialize first scripture on page load
-        document.addEventListener('DOMContentLoaded', window.getRandomVerse);
+        document.addEventListener('DOMContentLoaded', () => {
+            const v = scriptures[Math.floor(Date.now() / 864e5) % scriptures.length];
+            document.getElementById('verseText').innerText = `"${v.text}"`;
+            document.getElementById('verseRef').innerText = `— ${v.ref}`;
+        });
 
         // Expose dashboard controls explicitly on window so inline HTML handlers
         // continue to work reliably alongside the Firebase ES module.
@@ -1349,6 +1650,15 @@
             }
         }
 
+        window.restoreType = function() {
+            try {
+                const t = localStorage.getItem('sh_last_type');
+                const el = t && document.querySelector(`input[name="attendeeType"][value="${t}"]`);
+                if (el) el.checked = true;
+            } catch (e) {}
+        };
+        document.addEventListener('DOMContentLoaded', () => window.restoreType());
+
         window.changeChildren = function(delta) {
             const el = document.getElementById('childrenCount');
             if (!el) return;
@@ -1367,6 +1677,12 @@
             document.getElementById('formCard').classList.remove('hidden');
             document.getElementById('successCard').classList.add('hidden');
             if (window.updateStudentCheckInState) window.updateStudentCheckInState();
+            window.restoreType();
+            const tp = document.getElementById('lessonTopic');
+            if (tp) delete tp.dataset.touched;
+            if (window.applySession) window.applySession();
+            const nm = document.getElementById('studentName');
+            if (nm) nm.focus();
         }
 
         
