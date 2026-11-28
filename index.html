@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SH - Church Attendance Check-In</title>
+    <meta name="description" content="SH Church lesson attendance check-in">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛪</text></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -24,8 +27,10 @@
             }
         }
     </script>
-    <!-- QRCode Generator -->
+    <!-- QR Code Generator -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Barcode Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <!-- Font Awesome Icons -->
@@ -127,6 +132,19 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(156, 163, 175, 0.75);
         }
+        :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            header, footer, #studentView, #toast, .glow-orb-1, .glow-orb-2, .no-print { display: none !important; }
+            body:not(.print-code) #teacherView > *:not(#rosterCard) { display: none !important; }
+            body.print-code #teacherView > *:not(#codeCard) { display: none !important; }
+            #codeCard { box-shadow: none !important; background: #fff !important; }
+            #rosterCard { box-shadow: none !important; background: #fff !important; }
+            #rosterCard .max-h-60 { max-height: none !important; overflow: visible !important; }
+        }
     </style>
 </head>
 <body id="bodyBg" class="light-bg text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-all duration-500">
@@ -200,19 +218,28 @@
                         <label class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                             <i class="fa-solid fa-user text-purple-600 dark:text-indigo-400"></i> <span data-i18n="labelFullName">Full Name</span> <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" id="studentName" required placeholder="e.g. John Doe" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm font-semibold transition shadow-inner">
+                        <input type="text" id="studentName" required maxlength="80" autocomplete="name" placeholder="e.g. John Doe" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm font-semibold transition shadow-inner">
                     </div>
                     <div>
-                        <label class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-chalkboard-user text-purple-600 dark:text-indigo-400"></i> <span data-i18n="labelTeacher">Name of Teacher</span> <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="text" id="sundaySchoolClass" required placeholder="e.g. Deacon Smith, Sister Mary" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm font-semibold transition shadow-inner">
+                        <span class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">I am a</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Member" checked class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Member</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="attendeeType" value="Visitor" class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Visitor</span></label>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                             <i class="fa-solid fa-book-open text-indigo-600 dark:text-indigo-400"></i> <span data-i18n="labelTopic">Lesson Topic</span> <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" id="lessonTopic" required placeholder="e.g. The Armor of God" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold transition shadow-inner">
+                        <input type="text" id="lessonTopic" required maxlength="120" placeholder="e.g. The Armor of God" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold transition shadow-inner">
+                    </div>
+                    <div>
+                        <span class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">Children with you</span>
+                        <div class="flex items-center justify-center gap-4">
+                            <button type="button" onclick="changeChildren(-1)" aria-label="Fewer children" class="w-14 h-14 rounded-2xl bg-white/95 dark:bg-slate-800/90 border-2 border-indigo-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-2xl font-black hover:bg-purple-100 dark:hover:bg-slate-700 active:scale-95 transition">−</button>
+                            <input type="number" id="childrenCount" name="childrenCount" value="0" min="0" max="20" readonly aria-live="polite" aria-label="Number of children" class="w-20 text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white text-xl font-black">
+                            <button type="button" onclick="changeChildren(1)" aria-label="More children" class="w-14 h-14 rounded-2xl bg-white/95 dark:bg-slate-800/90 border-2 border-indigo-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-2xl font-black hover:bg-purple-100 dark:hover:bg-slate-700 active:scale-95 transition">+</button>
+                        </div>
                     </div>
                     <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:from-purple-700 hover:via-pink-700 hover:to-indigo-700 active:scale-[0.98] text-white font-black py-4 rounded-2xl shadow-xl shadow-pink-500/30 transition duration-200 text-sm flex items-center justify-center gap-2 tracking-wider uppercase">
                         <span data-i18n="btnConfirm">Confirm Attendance</span>
@@ -324,16 +351,35 @@
                 </div>
             </div>
 
-            <!-- QR Code Card -->
-            <div class="glass-custom p-6 rounded-3xl shadow-2xl text-center flex flex-col items-center transition-all duration-300">
-                <h3 class="font-extrabold text-slate-900 dark:text-white text-sm mb-1">Classroom QR Code</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 max-w-xs font-medium">Project or print this code for students to scan with their mobile devices.</p>
-                <div id="qrcode" class="p-4 bg-white rounded-2xl shadow-lg border-2 border-indigo-100 dark:border-slate-800 mb-3 flex items-center justify-center"></div>
+            <!-- Code Card (barcode / QR) -->
+            <div id="codeCard" class="glass-custom p-6 rounded-3xl shadow-2xl text-center flex flex-col items-center transition-all duration-300">
+                <h3 id="codeTitle" class="font-extrabold text-slate-900 dark:text-white text-sm mb-2">Classroom Barcode</h3>
+                <div class="inline-flex rounded-2xl bg-slate-200/80 dark:bg-slate-800 p-1 mb-3 no-print" role="group" aria-label="Code type">
+                    <button type="button" id="modeBarcode" onclick="setCodeMode('barcode')" class="px-4 py-1.5 rounded-xl text-xs font-black transition">Barcode</button>
+                    <button type="button" id="modeQr" onclick="setCodeMode('qr')" class="px-4 py-1.5 rounded-xl text-xs font-black transition">QR code</button>
+                </div>
+                <p id="codeHelp" class="text-xs text-slate-600 dark:text-slate-400 mb-3 max-w-xs font-medium"></p>
+                <div id="barcodeBox" class="p-4 bg-white rounded-2xl shadow-lg border-2 border-indigo-100 dark:border-slate-800 mb-3 w-full flex items-center justify-center"><svg id="barcodeSvg" class="w-full h-auto"></svg><div id="qrBox" class="hidden"></div></div>
+                <p id="codeHint" class="hidden text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2 max-w-xs"></p>
                 <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 break-all max-w-xs font-bold" id="currentUrlDisplay"></p>
+                <div class="no-print mt-3 w-full max-w-xs text-left">
+                    <label for="codeText" class="block text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Link in the code</label>
+                    <div class="flex gap-2">
+                        <input id="codeText" type="url" placeholder="Paste a shorter link (optional)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold">
+                        <button type="button" onclick="applyCodeText()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Update</button>
+                    </div>
+                    <button type="button" onclick="resetCodeText()" class="mt-1 text-[10px] font-extrabold underline text-purple-700 dark:text-indigo-400">Use this page's link</button>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mt-3 no-print">
+                    <button onclick="copyLink()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Copy link</button>
+                    <button onclick="downloadCode()" id="saveCodeBtn" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Save barcode</button>
+                    <button onclick="printCode()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Print</button>
+                    <button onclick="fullscreenCode()" class="text-xs bg-indigo-100 dark:bg-indigo-950/60 hover:bg-indigo-200 text-indigo-800 dark:text-indigo-300 font-extrabold px-3 py-2 rounded-xl transition">Fullscreen</button>
+                </div>
             </div>
 
             <!-- Attendance Roster -->
-            <div class="glass-custom p-6 rounded-3xl shadow-2xl space-y-4 transition-all duration-300">
+            <div id="rosterCard" class="glass-custom p-6 rounded-3xl shadow-2xl space-y-4 transition-all duration-300">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-black text-slate-900 dark:text-white text-sm">Live Attendance Roster</h3>
@@ -355,7 +401,7 @@
 
                 <!-- NEW 10: Roster Search & Filter Bar -->
                 <div>
-                    <input type="text" id="rosterSearch" oninput="filterRoster()" placeholder="Search attendees, teachers, or topics..." class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold">
+                    <input type="text" id="rosterSearch" oninput="filterRoster()" placeholder="Search names or topics..." class="w-full px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 font-semibold">
                 </div>
 
                 <div class="overflow-x-auto max-h-60 overflow-y-auto border-2 border-indigo-100 dark:border-slate-800 rounded-2xl bg-white/70 dark:bg-slate-900/60 shadow-inner">
@@ -364,9 +410,10 @@
                             <tr>
                                 <th class="p-3">Type</th>
                                 <th class="p-3">Name</th>
-                                <th class="p-3">Teacher</th>
                                 <th class="p-3">Topic</th>
+                                <th class="p-3">Kids</th>
                                 <th class="p-3">Time</th>
+                                <th class="p-3 no-print"></th>
                             </tr>
                         </thead>
                         <tbody id="rosterTableBody" class="divide-y divide-indigo-50 dark:divide-slate-800 font-medium">
@@ -433,6 +480,7 @@
                 <div>
                     <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Password</label>
                     <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-pink-500 focus:outline-none font-semibold">
+                    <label class="flex items-center gap-2 mt-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-400"><input type="checkbox" class="accent-purple-600" onchange="document.getElementById('loginPassword').type = this.checked ? 'text' : 'password'"> Show password</label>
                 </div>
                 <p id="loginError" class="hidden text-xs text-rose-600 dark:text-rose-400 font-extrabold text-center"></p>
                 <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black py-3 rounded-xl shadow-lg text-sm transition hover:opacity-95">
@@ -451,7 +499,7 @@
     </div>
 
     <footer class="text-center py-4 text-[11px] text-white/90 dark:text-slate-400 font-bold z-10 drop-shadow-sm">
-        SH Church GitHub Pages Lesson Attendance System
+        SH Church GitHub Pages Lesson Attendance System <span id="connStatus" class="ml-2"></span>
     </footer>
 
     <!-- Theme Initialization Script -->
@@ -491,8 +539,8 @@
                 updateThemeUI(true);
             }
 
-            if (typeof window.generateQRCode === 'function' && window.qrGenerated) {
-                window.generateQRCode(true);
+            if (typeof window.generateBarcode === 'function' && window.barcodeGenerated) {
+                window.generateBarcode(true);
             }
         }
 
@@ -539,30 +587,104 @@
 
         // Header Date Setup
         const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
-        document.getElementById('headerDate').innerText = new Date().toLocaleDateString(undefined, options);
+        function updateHeaderClock() {
+            const el = document.getElementById('headerDate');
+            if (!el) return;
+            const d = new Date();
+            el.innerText = d.toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + ukParts(d).time + ' UK';
+        }
+        updateHeaderClock();
+        setInterval(updateHeaderClock, 30000);
 
-        // QR Code Setup
-        const currentUrl = window.location.href;
-        document.getElementById('currentUrlDisplay').innerText = currentUrl;
-        
-        window.qrGenerated = false;
-        window.generateQRCode = function(forceRegen = false) {
-            if (!window.qrGenerated || forceRegen) {
-                const qrContainer = document.getElementById("qrcode");
-                qrContainer.innerHTML = "";
-                
-                const isDark = document.documentElement.classList.contains('dark');
-                new QRCode(qrContainer, {
-                    text: currentUrl,
-                    width: 160,
-                    height: 160,
-                    colorDark : isDark ? "#0f172a" : "#4f46e5",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.H
-                });
-                window.qrGenerated = true;
+        // Barcode / QR code setup
+        const pageUrl = window.location.href;
+        let codeText = pageUrl;
+        let codeMode = 'barcode';
+        try {
+            codeText = localStorage.getItem('sh_church_code_text') || pageUrl;
+            codeMode = localStorage.getItem('sh_church_code_mode') === 'qr' ? 'qr' : 'barcode';
+        } catch (e) {}
+
+        function renderCode() {
+            const svg = document.getElementById('barcodeSvg');
+            const qrBox = document.getElementById('qrBox');
+            if (!svg || !qrBox) return;
+            const isQr = codeMode === 'qr';
+            const isDark = document.documentElement.classList.contains('dark');
+            const ink = isDark ? '#0f172a' : '#4f46e5';
+
+            document.getElementById('currentUrlDisplay').innerText = codeText;
+            document.getElementById('codeTitle').innerText = isQr ? 'Classroom QR Code' : 'Classroom Barcode';
+            document.getElementById('codeHelp').innerText = isQr
+                ? 'Project or print this code for students to scan with their phone camera.'
+                : 'Project or print this barcode for students to scan with a barcode scanner.';
+            document.getElementById('saveCodeBtn').innerText = isQr ? 'Save QR (PNG)' : 'Save barcode';
+            const on = 'bg-white dark:bg-slate-600 shadow text-slate-900 dark:text-white';
+            const off = 'text-slate-500 dark:text-slate-400';
+            document.getElementById('modeBarcode').className = 'px-4 py-1.5 rounded-xl text-xs font-black transition ' + (isQr ? off : on);
+            document.getElementById('modeQr').className = 'px-4 py-1.5 rounded-xl text-xs font-black transition ' + (isQr ? on : off);
+
+            const hint = document.getElementById('codeHint');
+            const longLink = !isQr && codeText.length > 45;
+            hint.classList.toggle('hidden', !longLink);
+            if (longLink) hint.innerText = 'This link is long, so the barcode is dense and hard for phones to scan. Use the QR code or paste a shorter link.';
+
+            svg.classList.toggle('hidden', isQr);
+            qrBox.classList.toggle('hidden', !isQr);
+            try {
+                if (isQr) {
+                    if (typeof QRCode !== 'function') return;
+                    qrBox.innerHTML = '';
+                    new QRCode(qrBox, { text: codeText, width: 200, height: 200, colorDark: ink, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                } else {
+                    if (typeof JsBarcode !== 'function') return;
+                    JsBarcode(svg, codeText, { format: 'CODE128', width: 1, height: 90, displayValue: false, margin: 10, background: '#ffffff', lineColor: ink });
+                    const w = svg.getAttribute('width'), h = svg.getAttribute('height');
+                    if (!svg.getAttribute('viewBox') && w && h) svg.setAttribute('viewBox', `0 0 ${parseFloat(w)} ${parseFloat(h)}`);
+                    svg.removeAttribute('width');
+                    svg.removeAttribute('height');
+                    svg.style.width = '100%';
+                    svg.style.height = 'auto';
+                }
+                window.barcodeGenerated = true;
+            } catch (e) {
+                console.error('Code generation failed:', e);
+                showToast('Could not create the code for that link.', 'error');
             }
+        }
+
+        window.barcodeGenerated = false;
+        window.generateBarcode = function() { renderCode(); };
+
+        window.setCodeMode = function(mode) {
+            codeMode = mode === 'qr' ? 'qr' : 'barcode';
+            try { localStorage.setItem('sh_church_code_mode', codeMode); } catch (e) {}
+            renderCode();
         };
+
+        window.applyCodeText = function() {
+            const v = (document.getElementById('codeText').value || '').trim();
+            if (!/^https?:\/\//i.test(v)) { showToast('Enter a full link starting with http:// or https://', 'warning'); return; }
+            codeText = v;
+            try { localStorage.setItem('sh_church_code_text', v); } catch (e) {}
+            renderCode();
+            showToast('Code updated.', 'success');
+        };
+
+        window.resetCodeText = function() {
+            codeText = pageUrl;
+            document.getElementById('codeText').value = '';
+            try { localStorage.removeItem('sh_church_code_text'); } catch (e) {}
+            renderCode();
+        };
+
+        onValue(ref(db, '.info/connected'), (snap) => {
+            const el = document.getElementById('connStatus');
+            if (!el) return;
+            const on = snap.val() === true;
+            el.textContent = on ? '● Online' : '● Offline';
+            el.className = 'ml-2 ' + (on ? 'text-emerald-300' : 'text-rose-300');
+        });
 
         // Realtime Database Listener for Live Roster
         onValue(attendanceRef, (snapshot) => {
@@ -570,7 +692,7 @@
             globalRecords = [];
             if (data) {
                 Object.keys(data).forEach(key => {
-                    globalRecords.unshift(data[key]);
+                    globalRecords.unshift({ ...data[key], _key: key });
                 });
             }
             if (typeof window.loadRoster === 'function') {
@@ -682,6 +804,12 @@
         setInterval(() => window.updateStudentCheckInState(), 30000);
 
         // Global Check-In Handler
+        function ukParts(d = new Date()) {
+            const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+            const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
+            return { date: `${p.day}/${p.month}/${p.year}`, time: `${p.hour}:${p.minute}` };
+        }
+
         window.handleCheckIn = function(event) {
             event.preventDefault();
             if (!isWithinValidationWindow()) {
@@ -689,50 +817,45 @@
                 showToast('Check-in is currently closed. Please try again during the allowed time.', 'warning');
                 return;
             }
-            const nameField = document.getElementById('studentName');
-            const classField = document.getElementById('sundaySchoolClass');
-            const topicField = document.getElementById('lessonTopic');
-            const prayerField = document.getElementById('prayerNotes');
-            const attendeeTypeEl = document.querySelector('input[name="attendeeType"]:checked');
-            
-            if (!nameField || !nameField.value.trim()) return;
+            const name = document.getElementById('studentName').value.trim().replace(/\s+/g, ' ');
+            if (!name) return;
+            const lessonTopic = document.getElementById('lessonTopic').value.trim() || 'N/A';
+            const type = document.querySelector('input[name="attendeeType"]:checked')?.value || 'Member';
+            const children = Math.min(20, Math.max(0, parseInt(document.getElementById('childrenCount')?.value, 10) || 0));
+            const uk = ukParts();
 
-            const name = nameField.value.trim();
-            const sundaySchoolClass = classField ? (classField.value.trim() || 'N/A') : 'N/A';
-            const lessonTopic = topicField ? (topicField.value.trim() || 'N/A') : 'N/A';
-            const prayerNotes = prayerField ? prayerField.value.trim() : '';
-            const type = attendeeTypeEl ? attendeeTypeEl.value : 'Member';
-            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const dateStr = new Date().toLocaleDateString();
+            const duplicate = globalRecords.some(r => (r.name || '').toLowerCase() === name.toLowerCase() && (r.timestamp || '').startsWith(uk.date));
+            if (duplicate) {
+                showToast(`${name} has already checked in today.`, 'warning');
+                return;
+            }
+
+            const submit = document.getElementById('submitBtn');
+            submit.disabled = true;
 
             const record = {
                 name,
-                sundaySchoolClass,
                 lessonTopic,
                 type,
-                prayerNotes,
-                timestamp: `${dateStr} ${timestamp}`,
+                children,
+                timestamp: `${uk.date} ${uk.time}`,
+                createdAt: new Date().toISOString(),
                 code: 'PASS-' + Math.random().toString(36).substring(2, 8).toUpperCase()
             };
 
             push(attendanceRef, record).then(() => {
                 playChime();
                 if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 120,
-                        spread: 80,
-                        origin: { y: 0.6 },
-                        colors: ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b']
-                    });
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'] });
                 }
-
                 document.getElementById('formCard').classList.add('hidden');
                 document.getElementById('successCard').classList.remove('hidden');
                 document.getElementById('successMessage').innerText = `Thank you for checking in, ${name}! Have a blessed session.`;
                 document.getElementById('verificationCode').innerText = record.code;
+                window.startAutoReset();
             }).catch(error => {
                 showToast("Error saving check-in: " + error.message, "error");
-            });
+            }).finally(() => window.updateStudentCheckInState());
         };
 
         // Populate Roster Table & Statistics
@@ -751,7 +874,8 @@
             if (statVisitors) statVisitors.innerText = visitors;
 
             if (totalCountEl) {
-                totalCountEl.innerText = `${globalRecords.length} student${globalRecords.length === 1 ? '' : 's'} checked in`;
+                const kids = globalRecords.reduce((n, r) => n + (Number(r.children) || 0), 0);
+                totalCountEl.innerText = `${globalRecords.length} checked in` + (kids ? ` · ${kids} children` : '');
             }
             
             filterRoster();
@@ -765,12 +889,11 @@
             tbody.innerHTML = '';
             const filtered = globalRecords.filter(r => 
                 (r.name || '').toLowerCase().includes(searchVal) ||
-                (r.sundaySchoolClass || '').toLowerCase().includes(searchVal) ||
                 (r.lessonTopic || '').toLowerCase().includes(searchVal)
             );
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500 dark:text-slate-400 font-semibold">No records found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500 dark:text-slate-400 font-semibold">No records found.</td></tr>`;
                 return;
             }
 
@@ -785,9 +908,10 @@
                 tr.innerHTML = `
                     <td class="p-3">${badge}</td>
                     <td class="p-3 font-extrabold text-slate-800 dark:text-slate-200">${escapeHtml(r.name)}</td>
-                    <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${escapeHtml(r.sundaySchoolClass || r.studentId || 'N/A')}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${escapeHtml(r.lessonTopic || 'N/A')}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${Number(r.children) || 0}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-400 font-semibold">${escapeHtml(r.timestamp)}</td>
+                    <td class="p-3 no-print">${r._key ? `<button onclick="deleteRecord('${r._key}')" aria-label="Delete check-in for ${escapeHtml(r.name).replace(/"/g, '&quot;')}" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>` : ''}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -830,8 +954,57 @@
             document.getElementById('studyGuideModal').classList.add('hidden');
         };
 
+        window.deleteRecord = function(key) {
+            if (!key || !confirm('Delete this check-in?')) return;
+            remove(ref(db, 'attendance/' + key))
+                .then(() => showToast('Check-in deleted', 'info'))
+                .catch(e => showToast('Could not delete: ' + e.message, 'error'));
+        };
+
+        window.copyLink = function() {
+            if (!navigator.clipboard) { showToast('Copy is not supported on this browser.', 'warning'); return; }
+            navigator.clipboard.writeText(codeText)
+                .then(() => showToast('Link copied!', 'success'))
+                .catch(() => showToast('Could not copy the link.', 'error'));
+        };
+
+        window.downloadCode = function() {
+            if (!window.barcodeGenerated) { showToast('The code is not ready yet.', 'warning'); return; }
+            let href, name, revoke = null;
+            if (codeMode === 'qr') {
+                const canvas = document.querySelector('#qrBox canvas');
+                if (!canvas) { showToast('The QR code is not ready yet.', 'warning'); return; }
+                href = canvas.toDataURL('image/png');
+                name = 'sh_church_qr.png';
+            } else {
+                const svg = document.getElementById('barcodeSvg');
+                revoke = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+                href = revoke;
+                name = 'sh_church_barcode.svg';
+            }
+            const a = document.createElement('a');
+            a.href = href;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (revoke) URL.revokeObjectURL(revoke);
+        };
+
+        window.printCode = function() {
+            document.body.classList.add('print-code');
+            window.addEventListener('afterprint', () => document.body.classList.remove('print-code'), { once: true });
+            window.print();
+        };
+
+        window.fullscreenCode = function() {
+            const box = document.getElementById('barcodeBox');
+            if (box && box.requestFullscreen) box.requestFullscreen().catch(() => showToast('Fullscreen is not available here.', 'warning'));
+            else showToast('Fullscreen is not supported on this browser.', 'warning');
+        };
+
         window.clearData = function() {
-            if (confirm('Are you sure you want to clear all attendance records across all devices?')) {
+            if (prompt('This deletes every attendance record on every device. Type CLEAR to confirm.') === 'CLEAR') {
                 remove(attendanceRef).then(() => {
                     showToast("Attendance records cleared", "info");
                 });
@@ -843,19 +1016,23 @@
                 showToast("No attendance records to export!", "warning");
                 return;
             }
-
-            let csvContent = "data:text/csv;charset=utf-8,Type,Name,Teacher Name,Lesson Topic,Prayer Notes,Timestamp,Verification Code\n";
-            globalRecords.forEach(r => {
-                csvContent += `"${r.type || 'Member'}","${r.name}","${r.sundaySchoolClass || r.studentId || 'N/A'}","${r.lessonTopic || 'N/A'}","${r.prayerNotes || ''}","${r.timestamp}","${r.code}"\n`;
-            });
-
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `sh_church_attendance_${new Date().toISOString().slice(0,10)}.csv`);
+            // Quote every field and neutralise spreadsheet formulas (=, +, -, @).
+            const esc = v => {
+                let t = String(v ?? '');
+                if (/^[=+\-@]/.test(t)) t = "'" + t;
+                return '"' + t.replace(/"/g, '""') + '"';
+            };
+            const rows = [['Type', 'Name', 'Lesson Topic', 'Children', 'Timestamp (UK)', 'Verification Code']];
+            globalRecords.forEach(r => rows.push([r.type || 'Member', r.name, r.lessonTopic || 'N/A', Number(r.children) || 0, r.timestamp, r.code]));
+            const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `sh_church_attendance_${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
             showToast("CSV downloaded successfully!", "success");
         };
 
@@ -875,7 +1052,6 @@
                 welcomeTitle: "Welcome to Church!",
                 welcomeSub: "Please enter your details below to mark your attendance for today's session.",
                 labelFullName: "Full Name",
-                labelTeacher: "Name of Teacher",
                 labelTopic: "Lesson Topic",
                 btnConfirm: "Confirm Attendance",
                 scriptureTitle: "Scripture of the Day",
@@ -885,7 +1061,6 @@
                 badgeLabel: "Verification Badge",
                 btnCheckAnother: "Check in another person",
                 namePlaceholder: "e.g. John Doe",
-                teacherPlaceholder: "e.g. Deacon Smith, Sister Mary",
                 topicPlaceholder: "e.g. The Armor of God"
             },
             fr: {
@@ -893,7 +1068,6 @@
                 welcomeTitle: "Bienvenue à l'Église!",
                 welcomeSub: "Veuillez entrer vos coordonnées ci-dessous pour marquer votre présence aujourd'hui.",
                 labelFullName: "Nom Complet",
-                labelTeacher: "Nom de l'Enseignant",
                 labelTopic: "Sujet de la Leçon",
                 btnConfirm: "Confirmer la Présence",
                 scriptureTitle: "Écriture du Jour",
@@ -903,7 +1077,6 @@
                 badgeLabel: "Badge de Vérification",
                 btnCheckAnother: "Enregistrer une autre personne",
                 namePlaceholder: "ex. Jean Dupont",
-                teacherPlaceholder: "ex. Diacre Smith, Sœur Marie",
                 topicPlaceholder: "ex. L'Armure de Dieu"
             },
             es: {
@@ -911,7 +1084,6 @@
                 welcomeTitle: "¡Bienvenido a la Iglesia!",
                 welcomeSub: "Por favor ingrese sus datos a continuación para registrar su asistencia hoy.",
                 labelFullName: "Nombre Completo",
-                labelTeacher: "Nombre del Maestro",
                 labelTopic: "Tema de la Lección",
                 btnConfirm: "Confirmar Asistencia",
                 scriptureTitle: "Escritura del Día",
@@ -921,7 +1093,6 @@
                 badgeLabel: "Insignia de Verificación",
                 btnCheckAnother: "Registrar a otra persona",
                 namePlaceholder: "ej. Juan Pérez",
-                teacherPlaceholder: "ej. Diácono Smith, Hermana María",
                 topicPlaceholder: "ej. La Armadura de Dios"
             },
             yo: {
@@ -929,7 +1100,6 @@
                 welcomeTitle: "Ẹ kábọ̀ sí Ilé Ọlọ́run!",
                 welcomeSub: "Jọ̀wọ́ tẹ àwọn ẹ̀kúnrẹ́rẹ́ rẹ sí ìsàlẹ̀ láti sàmì sí pípàdé rẹ lónìí.",
                 labelFullName: "Orúkọ Kíkún",
-                labelTeacher: "Orúkọ Olùkọ́",
                 labelTopic: "Akoori Ẹ̀kọ́",
                 btnConfirm: "Fìdí Wíwà Rẹ Múlẹ̀",
                 scriptureTitle: "Ẹsẹ Bibeli ti Ọjọ́",
@@ -939,7 +1109,6 @@
                 badgeLabel: "Ami Ìfọstructure Verification",
                 btnCheckAnother: "Ṣe àkọsílẹ̀ fún ẹlòmíràn",
                 namePlaceholder: "bi àpẹẹrẹ: Jọṣẹfù Ade",
-                teacherPlaceholder: "bi àpẹẹrẹ: Diakoni Smith, Arábìnrin Mary",
                 topicPlaceholder: "bi àpẹẹrẹ: Ìhámọ́ra Ọlọ́run"
             },
             ig: {
@@ -947,7 +1116,6 @@
                 welcomeTitle: "Nnọọ na Ụlọ Alụkwaghim!",
                 welcomeSub: "Biko tinye nkọwa gị n'okpuru ebe a iji kaa ọbịbịa gị taa.",
                 labelFullName: "Aha Zuorubeghị",
-                labelTeacher: "Aha Onye Nkuzi",
                 labelTopic: "Isi Okwu Ihe Mmụta",
                 btnConfirm: "Kwado Ọbịbịa Gị",
                 scriptureTitle: "Ihe Ndị Dị Mma Nke Eprel",
@@ -957,7 +1125,6 @@
                 badgeLabel: "Badge Nkwado",
                 btnCheckAnother: "Kaa mmadụ ọzọ banye",
                 namePlaceholder: "dị ka: Chinedu Okeke",
-                teacherPlaceholder: "dị ka: Diakon Smith, Muo Mary",
                 topicPlaceholder: "dị ka: Ekike Agha nke Chineke"
             }
         };
@@ -981,11 +1148,9 @@
 
             // Update Input Placeholders
             const nameInput = document.getElementById('studentName');
-            const teacherInput = document.getElementById('sundaySchoolClass');
             const topicInput = document.getElementById('lessonTopic');
 
             if (nameInput && t.namePlaceholder) nameInput.placeholder = t.namePlaceholder;
-            if (teacherInput && t.teacherPlaceholder) teacherInput.placeholder = t.teacherPlaceholder;
             if (topicInput && t.topicPlaceholder) topicInput.placeholder = t.topicPlaceholder;
         }
 
@@ -1072,6 +1237,7 @@
             if (error) error.classList.add('hidden');
         };
 
+        let loginFails = 0, lockedUntil = 0;
         window.handleTeacherLogin = function(event) {
             if (event) event.preventDefault();
             const username = document.getElementById('loginUsername');
@@ -1079,16 +1245,28 @@
             const errorEl = document.getElementById('loginError');
             if (!username || !password || !errorEl) return false;
 
-            const user = username.value.trim();
-            const pass = password.value;
+            const wait = Math.ceil((lockedUntil - Date.now()) / 1000);
+            if (wait > 0) {
+                errorEl.textContent = `Too many attempts. Try again in ${wait}s.`;
+                errorEl.classList.remove('hidden');
+                return false;
+            }
 
-            if (user === 'deacon' && pass === 'jesus') {
+            if (username.value.trim() === 'deacon' && password.value === 'jesus') {
+                loginFails = 0;
                 window.closeLoginModal();
                 window.showTeacherView();
                 username.value = '';
                 password.value = '';
             } else {
-                errorEl.textContent = 'Invalid username or password.';
+                loginFails++;
+                if (loginFails >= 5) {
+                    lockedUntil = Date.now() + 60000;
+                    loginFails = 0;
+                    errorEl.textContent = 'Too many attempts. Locked for 60 seconds.';
+                } else {
+                    errorEl.textContent = 'Invalid username or password.';
+                }
                 errorEl.classList.remove('hidden');
                 password.focus();
                 password.select();
@@ -1096,7 +1274,28 @@
             return false;
         };
 
+        // Auto-logout the teacher dashboard after 15 minutes without activity.
+        window.armIdle = function() {
+            clearTimeout(window._idle);
+            window._idle = setTimeout(() => {
+                window.exitTeacherView();
+                showToast('Logged out after 15 minutes of inactivity.', 'info');
+            }, 15 * 60 * 1000);
+        };
+        ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
+            const tv = document.getElementById('teacherView');
+            if (tv && !tv.classList.contains('hidden')) window.armIdle();
+        }));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                window.closeLoginModal();
+                if (window.closeStudyGuideModal) window.closeStudyGuideModal();
+            }
+        });
+
         window.showTeacherView = function() {
+            window.armIdle();
             const studentView = document.getElementById('studentView');
             const teacherView = document.getElementById('teacherView');
             const portalButton = document.getElementById('teacherPortalBtn');
@@ -1104,12 +1303,13 @@
             studentView.classList.add('hidden');
             teacherView.classList.remove('hidden');
             portalButton.classList.add('hidden');
-            if (typeof window.generateQRCode === 'function') window.generateQRCode();
+            if (typeof window.generateBarcode === 'function') window.generateBarcode();
             if (typeof window.loadRoster === 'function') window.loadRoster();
             if (typeof window.syncValidationControls === 'function') window.syncValidationControls();
         };
 
         window.exitTeacherView = function() {
+            clearTimeout(window._idle);
             const teacherView = document.getElementById('teacherView');
             const studentView = document.getElementById('studentView');
             const portalButton = document.getElementById('teacherPortalBtn');
@@ -1149,30 +1349,27 @@
             }
         }
 
+        window.changeChildren = function(delta) {
+            const el = document.getElementById('childrenCount');
+            if (!el) return;
+            el.value = Math.min(20, Math.max(0, (parseInt(el.value, 10) || 0) + delta));
+        };
+
+        window.startAutoReset = function() {
+            clearTimeout(window._autoReset);
+            window._autoReset = setTimeout(resetForm, 20000);
+        };
+
         function resetForm() {
+            clearTimeout(window._autoReset);
             const form = document.getElementById('checkInForm');
             if (form) form.reset();
-            const customTeacherInput = document.getElementById('customTeacherInput');
-            if (customTeacherInput) {
-                customTeacherInput.classList.add('hidden');
-                customTeacherInput.removeAttribute('required');
-            }
             document.getElementById('formCard').classList.remove('hidden');
             document.getElementById('successCard').classList.add('hidden');
+            if (window.updateStudentCheckInState) window.updateStudentCheckInState();
         }
 
-        function handleTeacherSelectChange(select) {
-            const customInput = document.getElementById('customTeacherInput');
-            if (select.value === 'Other') {
-                customInput.classList.remove('hidden');
-                customInput.setAttribute('required', 'true');
-                customInput.focus();
-            } else {
-                customInput.classList.add('hidden');
-                customInput.removeAttribute('required');
-            }
-        }
-
+        
         function showToast(message, type = 'info') {
             const toast = document.getElementById('toast');
             const toastText = document.getElementById('toastText');
