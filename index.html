@@ -4208,6 +4208,8 @@
                 }
             }
         </style>
+    <style>#teacherView:not([data-role="usher"]) > #usherCard, #teacherView[data-role="usher"] > :not(:first-child):not(#usherCard) { display: none !important; }</style>
+    <style>@media (max-width: 640px) { input:not([type="checkbox"]):not([type="radio"]), select { font-size: 16px !important; } header > div { flex-wrap: wrap; gap: 0.75rem; } #rosterCard button { min-height: 40px; } }</style>
     </head>
     <body id="bodyBg" class="light-bg text-slate-800 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-all duration-500">
         <!-- Ambient Glowing Backdrops -->
@@ -4277,6 +4279,7 @@
                                 <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" id="studentName" required="" maxlength="80" autocomplete="name" placeholder="e.g. John Doe" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm font-semibold transition shadow-inner">
+                            <label class="flex items-center gap-3 mt-2 py-2 text-xs font-bold text-slate-800 dark:text-slate-200"><input type="checkbox" id="quickCheck" class="w-5 h-5 accent-purple-600">Quick check-in (no full name needed)</label>
                         </div>
                         <div>
                             <span data-i18n="iAmA" class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">I am a</span>
@@ -4299,6 +4302,7 @@
                             </label>
                             <input type="text" id="lessonTopic" required="" maxlength="120" placeholder="e.g. Friend, Online, Church Website" class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold transition shadow-inner">
                         </div>
+                        <div><span class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">Gender</span><div class="grid grid-cols-2 gap-3"><label class="cursor-pointer"><input type="radio" name="gender" value="Male" required class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Male</span></label><label class="cursor-pointer"><input type="radio" name="gender" value="Female" required class="peer sr-only"><span class="block text-center py-3 rounded-2xl border-2 border-indigo-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-800/90 text-xs font-black text-slate-700 dark:text-slate-200 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 transition">Female</span></label></div></div>
                         <div>
                             <span data-i18n="childrenWith" class="block text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-slate-200 mb-1.5">Children with you</span>
                             <div class="flex items-center justify-center gap-4">
@@ -4368,6 +4372,7 @@
                     Logout
                 </button>
                 </div>
+                <div id="usherCard"><p class="text-center text-xs font-black text-slate-800 dark:text-white mb-2">Today</p><div class="grid grid-cols-3 gap-3"><div class="glass-custom p-4 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Male</p><p id="usherMale" class="text-2xl font-black text-purple-600 dark:text-indigo-400">0</p></div><div class="glass-custom p-4 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Female</p><p id="usherFemale" class="text-2xl font-black text-purple-600 dark:text-indigo-400">0</p></div><div class="glass-custom p-4 rounded-2xl text-center"><p class="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400">Children</p><p id="usherKids" class="text-2xl font-black text-purple-600 dark:text-indigo-400">0</p></div></div><p id="usherUnknown" class="text-center text-xs font-bold mt-2"></p><div class="glass-custom p-4 rounded-2xl text-center mt-3"><p class="text-[10px] uppercase font-black">Total people</p><p id="usherTotal" class="text-3xl font-black">0</p></div><div class="glass-custom p-4 rounded-2xl text-center mt-3"><p class="text-[10px] uppercase font-black">Newcomers / Visitors</p><p id="usherVisitors" class="text-3xl font-black text-pink-600">0</p></div><div class="flex gap-3 mt-3"><button type="button" id="usherClearBtn" onclick="usherClear()" class="flex-1 py-3 rounded-xl text-xs font-black text-white bg-rose-600/90">Clear</button><button type="button" onclick="usherCSV()" class="flex-1 py-3 rounded-xl text-xs font-black text-white bg-gradient-to-r from-purple-600 to-indigo-600">Save CSV (Excel)</button></div></div>
                 <div class="glass-custom p-5 rounded-3xl shadow-2xl space-y-3">
                     <h3 class="font-black text-slate-900 dark:text-white text-sm">Today's lesson and announcement</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400">The lesson topic fills in for students automatically. The announcement shows at the top of the check-in page.</p>
@@ -4910,6 +4915,7 @@
         <script type="module">
             import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
             import {getDatabase, ref, push, onValue, remove, set} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+            import {getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
             import {getAnalytics} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
             const firebaseConfig = {
@@ -5091,7 +5097,7 @@
             );
 
             // Realtime Database Listener for Live Roster
-            onValue(attendanceRef, (snapshot) => {
+            const listenAttendance = () => onValue(attendanceRef, (snapshot) => {
                 const data = snapshot.val();
                 globalRecords = [];
                 if (data) {
@@ -5113,6 +5119,60 @@
                 }
             }
             );
+
+            const auth = getAuth(app);
+            let stopAttendance = null, loggingIn = false;
+            const stopRecords = () => {
+                if (stopAttendance)
+                    stopAttendance();
+                stopAttendance = null;
+                globalRecords = [];
+                window._prevCount = undefined;
+                window.loadRoster?.();
+            };
+            const anon = () => signInAnonymously(auth).catch(e => console.error('Anonymous sign-in failed:', e));
+            onAuthStateChanged(auth, (user) => {
+                if (!user)
+                    anon();
+                else if (!user.isAnonymous && !loggingIn && document.getElementById('teacherView').classList.contains('hidden'))
+                    signOut(auth);
+            });
+
+            window.handleTeacherLogin = async function(event) {
+                event.preventDefault();
+                const username = document.getElementById('loginUsername');
+                const password = document.getElementById('loginPassword');
+                const errorEl = document.getElementById('loginError');
+                const name = username.value.trim().toLowerCase();
+                errorEl.classList.add('hidden');
+                loggingIn = true;
+                try {
+                    if (name !== 'pastor' && name !== 'usher')
+                        throw new Error('unknown user');
+                    await signInWithEmailAndPassword(auth, name + '@sh.com', password.value);
+                    window.closeLoginModal();
+                    document.getElementById('teacherView').dataset.role = name;
+                    document.querySelector('#teacherView h3').textContent = name === 'usher' ? 'Usher Dashboard' : 'Pastor Dashboard';
+                    document.querySelector('#teacherView strong').textContent = name;
+                    window.showTeacherView();
+                    stopRecords();
+                    stopAttendance = listenAttendance();
+                    username.value = '';
+                    password.value = '';
+                } catch (e) {
+                    errorEl.textContent = e.code === 'auth/too-many-requests' ? 'Too many attempts. Try again later.' : 'Invalid username or password.';
+                    errorEl.classList.remove('hidden');
+                } finally {
+                    loggingIn = false;
+                }
+            };
+
+            const hideDashboard = window.exitTeacherView;
+            window.exitTeacherView = function() {
+                hideDashboard();
+                stopRecords();
+                signOut(auth);
+            };
 
             // Shared check-in validation window (teacher settings are synced through Firebase).
             onValue(validationWindowRef, (snapshot) => {
@@ -5277,7 +5337,8 @@
                     showToast('Check-in is currently closed. Please try again during the allowed time.', 'warning');
                     return;
                 }
-                const name = document.getElementById('studentName').value.trim().replace(/\s+/g, ' ').split(' ').map(w => w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+                const quick = document.getElementById('quickCheck').checked;
+                const name = (document.getElementById('studentName').value.trim().replace(/\s+/g, ' ').split(' ').map(w => w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ')) || (quick ? 'Guest' : '');
                 if (name.replace(/[^\p{L}]/gu, '').length < 2) {
                     showToast('Please enter your full name.', 'warning');
                     return;
@@ -5287,7 +5348,10 @@
                 const children = Math.min(20, Math.max(0, parseInt(document.getElementById('childrenCount')?.value, 10) || 0));
                 const uk = ukParts();
 
-                const duplicate = globalRecords.some(r => (r.name || '').toLowerCase() === name.toLowerCase() && (r.timestamp || '').startsWith(uk.date));
+                let seen = [];
+                try { seen = JSON.parse(localStorage.getItem('sh_names_today')) || []; } catch (e) {}
+                const seenKey = uk.date + '|' + name.toLowerCase();
+                const duplicate = !quick && seen.includes(seenKey) || !quick && globalRecords.some(r => (r.name || '').toLowerCase() === name.toLowerCase() && (r.timestamp || '').startsWith(uk.date));
                 if (duplicate) {
                     showToast(`${name} has already checked in today.`, 'warning');
                     return;
@@ -5309,6 +5373,7 @@
                     name,
                     lessonTopic,
                     type,
+                    gender: document.querySelector('input[name="gender"]:checked')?.value || '',
                     children,
                     timestamp: `${uk.date} ${uk.time}`,
                     createdAt: new Date().toISOString(),
@@ -5320,6 +5385,7 @@
                     try {
                         localStorage.setItem('sh_last_checkin', String(Date.now()));
                         localStorage.setItem('sh_last_type', type);
+                        localStorage.setItem('sh_names_today', JSON.stringify([...seen.filter(k => k.startsWith(uk.date)), seenKey]));
                     } catch (e) {}
                     if (navigator.vibrate)
                         navigator.vibrate(120);
@@ -5382,6 +5448,22 @@
                 ;
                 setText('statToday', todayRecs.length);
                 setText('statKids', todayRecs.reduce( (n, r) => n + (Number(r.children) || 0), 0));
+                let cleared = '';
+                try { cleared = localStorage.getItem('sh_usher_cleared') || ''; } catch (e) {}
+                if (ukParts(new Date(cleared || 0)).date !== todayStr)
+                    cleared = '';
+                const usherRecs = todayRecs.filter(r => !cleared || r.createdAt > cleared);
+                setText('usherClearBtn', cleared ? 'Restore' : 'Clear');
+                const male = usherRecs.filter(r => r.gender === 'Male').length;
+                const female = usherRecs.filter(r => r.gender === 'Female').length;
+                const unknown = usherRecs.length - male - female;
+                setText('usherMale', male);
+                setText('usherFemale', female);
+                const usherKids = usherRecs.reduce( (n, r) => n + (Number(r.children) || 0), 0);
+                setText('usherKids', usherKids);
+                setText('usherVisitors', usherRecs.filter(r => r.type === 'Visitor').length);
+                setText('usherTotal', usherRecs.length + usherKids);
+                setText('usherUnknown', unknown ? `Gender not recorded: ${unknown}` : '');
                 setText('statVisitorsToday', todayRecs.filter(r => r.type === 'Visitor').length);
 
                 const chart = document.getElementById('weekChart');
@@ -5399,10 +5481,35 @@
                 }
 
                 const tv = document.getElementById('teacherView');
-                document.title = (tv && !tv.classList.contains('hidden') ? `(${globalRecords.length}) ` : '') + 'Salvation House - Church Attendance Check-In';
+                document.title = (tv && !tv.classList.contains('hidden') && tv.dataset.role !== 'usher' ? `(${globalRecords.length}) ` : '') + 'Salvation House - Church Attendance Check-In';
 
                 renderInsights();
                 filterRoster();
+            }
+            ;
+
+            window.usherClear = function() {
+                try {
+                    if (document.getElementById('usherClearBtn').innerText === 'Restore')
+                        localStorage.removeItem('sh_usher_cleared');
+                    else if (confirm('Reset the usher counts to zero?'))
+                        localStorage.setItem('sh_usher_cleared', new Date().toISOString());
+                } catch (e) {}
+                window.loadRoster();
+            }
+            ;
+
+            window.usherCSV = function() {
+                const v = id => document.getElementById(id).innerText;
+                const unknown = v('usherTotal') - v('usherMale') - v('usherFemale') - v('usherKids');
+                const date = ukParts().date;
+                const csv = '\uFEFFDate,Male,Female,Gender not recorded,Children,Total,Newcomers/Visitors\r\n' + [date, v('usherMale'), v('usherFemale'), unknown, v('usherKids'), v('usherTotal'), v('usherVisitors')].join(',');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+                a.download = `usher_count_${date.split('/').reverse().join('-')}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
             }
             ;
 
@@ -5629,7 +5736,7 @@
                     b.classList.toggle('hidden', !session.announcement);
                 }
                 const t = document.getElementById('lessonTopic');
-                if (t && !t.dataset.touched && session.topic)
+                if (t && !t.dataset.touched && session.topic && document.querySelector('input[name="attendeeType"]:checked')?.value !== 'Visitor')
                     t.value = session.topic;
                 const st = document.getElementById('sessionTopic')
                   , sa = document.getElementById('sessionAnnouncement');
@@ -5680,7 +5787,7 @@
                 ;
                 const peak = top(globalRecords.map(r => (r.timestamp || '').slice(11, 13)));
                 const busiest = top(globalRecords.map(r => (r.timestamp || '').slice(0, 10)));
-                const lesson = top(globalRecords.filter(r => (r.timestamp || '').startsWith(uk.date) && r.lessonTopic && r.lessonTopic !== 'N/A').map(r => r.lessonTopic));
+                const lesson = top(globalRecords.filter(r => r.type !== 'Visitor' && (r.timestamp || '').startsWith(uk.date) && r.lessonTopic && r.lessonTopic !== 'N/A').map(r => r.lessonTopic));
                 const people = new Set(globalRecords.map(r => (r.name || '').toLowerCase())).size;
                 const mins = globalRecords[0] && globalRecords[0].createdAt ? Math.round((Date.now() - Date.parse(globalRecords[0].createdAt)) / 60000) : null;
                 const ago = mins === null ? '—' : mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)}h ago`;
@@ -5689,7 +5796,7 @@
                 const counts = {};
                 globalRecords.forEach(r => {
                     const k = (r.name || '').toLowerCase();
-                    if (!k)
+                    if (!k || k === 'guest')
                         return;
                     counts[k] = counts[k] || {
                         name: r.name,
@@ -5878,7 +5985,7 @@
                     return '"' + t.replace(/"/g, '""') + '"';
                 }
                 ;
-                const rows = [['Type', 'Name', 'How you got to know about the Church', 'Children', 'Timestamp (UK)', 'Verification Code']];
+                const rows = [['Type', 'Name', 'Lesson (members) / How they heard (visitors)', 'Children', 'Timestamp (UK)', 'Verification Code']];
                 globalRecords.forEach(r => rows.push([r.type || 'Member', r.name, r.lessonTopic || 'N/A', Number(r.children) || 0, r.timestamp, r.code]));
                 const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
                 const url = URL.createObjectURL(new Blob([csv],{
@@ -6023,6 +6130,34 @@
 
             let currentLang = 'en';
 
+            const heard = { en: "How you got to know about the Church", fr: "Comment avez-vous connu l'église ?", es: "¿Cómo conoció la iglesia?" };
+            const lesson = { en: "Today's lesson" };
+            function syncQuestion() {
+                const member = document.querySelector('input[name="attendeeType"]:checked')?.value !== 'Visitor';
+                const label = document.querySelector('[data-i18n="labelTopic"]');
+                const input = document.getElementById('lessonTopic');
+                label.textContent = member ? (lesson[currentLang] || translations[currentLang].labelTopic) : (heard[currentLang] || heard.en);
+                label.parentElement.querySelector('.text-rose-500').classList.toggle('hidden', member);
+                const quick = document.getElementById('quickCheck').checked;
+                input.required = !member && !quick;
+                const nameInput = document.getElementById('studentName');
+                nameInput.required = !quick;
+                nameInput.placeholder = quick ? 'First name or leave blank' : translations[currentLang].namePlaceholder;
+                input.placeholder = member ? "Today's lesson (optional)" : 'e.g. Friend, Online, Church Website';
+                if (!input.dataset.touched)
+                    input.value = '';
+                if (window.applySession)
+                    window.applySession();
+            }
+            document.addEventListener('change', (e) => {
+                if (e.target.id === 'quickCheck')
+                    return syncQuestion();
+                if (e.target.name !== 'attendeeType')
+                    return;
+                delete document.getElementById('lessonTopic').dataset.touched;
+                syncQuestion();
+            });
+
             function changeLanguage(lang) {
                 if (!translations[lang])
                     return;
@@ -6048,6 +6183,7 @@
                     nameInput.placeholder = t.namePlaceholder;
                 if (topicInput && t.topicPlaceholder)
                     topicInput.placeholder = t.topicPlaceholder;
+                syncQuestion();
             }
 
             // Initialize Language on DOM Load
@@ -6208,47 +6344,6 @@
             }
             ;
 
-            let loginFails = 0
-              , lockedUntil = 0;
-            window.handleTeacherLogin = function(event) {
-                if (event)
-                    event.preventDefault();
-                const username = document.getElementById('loginUsername');
-                const password = document.getElementById('loginPassword');
-                const errorEl = document.getElementById('loginError');
-                if (!username || !password || !errorEl)
-                    return false;
-
-                const wait = Math.ceil((lockedUntil - Date.now()) / 1000);
-                if (wait > 0) {
-                    errorEl.textContent = `Too many attempts. Try again in ${wait}s.`;
-                    errorEl.classList.remove('hidden');
-                    return false;
-                }
-
-                if (username.value.trim() === 'pastor' && password.value === 'jesus') {
-                    loginFails = 0;
-                    window.closeLoginModal();
-                    window.showTeacherView();
-                    username.value = '';
-                    password.value = '';
-                } else {
-                    loginFails++;
-                    if (loginFails >= 5) {
-                        lockedUntil = Date.now() + 60000;
-                        loginFails = 0;
-                        errorEl.textContent = 'Too many attempts. Locked for 60 seconds.';
-                    } else {
-                        errorEl.textContent = 'Invalid username or password.';
-                    }
-                    errorEl.classList.remove('hidden');
-                    password.focus();
-                    password.select();
-                }
-                return false;
-            }
-            ;
-
             // Auto-logout the teacher dashboard after 15 minutes without activity.
             window.armIdle = function() {
                 clearTimeout(window._idle);
@@ -6348,6 +6443,7 @@
                     if (el)
                         el.checked = true;
                 } catch (e) {}
+                syncQuestion();
             }
             ;
             document.addEventListener('DOMContentLoaded', () => window.restoreType());
